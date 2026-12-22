@@ -1,0 +1,85 @@
+{
+    "name": "n5s/wp-cli-clean",
+    "description": "Housekeeping for the WordPress database: revisions, trash, spam, expired transients, orphaned and duplicated metadata, in batches and without flushing a persistent object cache.",
+    "license": "MIT",
+    "type": "wp-cli-package",
+    "keywords": [
+        "wordpress",
+        "wp-cli",
+        "wp-cli-package",
+        "database",
+        "cleanup"
+    ],
+    "authors": [
+        {
+            "name": "Nicolas Lemoine",
+            "email": "nico@n5s.dev",
+            "homepage": "https://n5s.dev/"
+        }
+    ],
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/nlemoine"
+        }
+    ],
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "ergebnis/composer-normalize": "^2.45",
+        "php-stubs/wordpress-stubs": "^6.7",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.1",
+        "rector/rector": "^2.0",
+        "slevomat/coding-standard": "^8.14",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-cli/config-command": "^2.3 || ^3.0",
+        "wp-cli/core-command": "^2.1 || ^3.0",
+        "wp-cli/db-command": "^2.0 || ^3.0",
+        "wp-cli/entity-command": "^2.8 || ^3.0",
+        "wp-cli/eval-command": "^2.2 || ^3.0",
+        "wp-cli/extension-command": "^2.1 || ^3.0",
+        "wp-cli/wp-cli-tests": "^4.3 || ^5.0"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "n5s\\WpCliClean\\": "src/"
+        },
+        "files": [
+            "command.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "n5s\\WpCliClean\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "ergebnis/composer-normalize": true,
+            "phpstan/extension-installer": true
+        },
+        "process-timeout": 0
+    },
+    "scripts": {
+        "behat": "run-behat-tests",
+        "behat-rerun": "rerun-behat-tests",
+        "lint": "run-linter-tests",
+        "phpcbf": "run-phpcbf-cleanup",
+        "phpcs": "run-phpcs-tests",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "phpunit": "run-php-unit-tests",
+        "prepare-tests": "install-package-tests",
+        "test": [
+            "@lint",
+            "@phpcs",
+            "@phpstan",
+            "@phpunit",
+            "@behat"
+        ]
+    }
+}

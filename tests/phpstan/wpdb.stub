@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * The values `wpdb` reads: the WordPress stubs leave them `mixed`
+ *
+ * A row is what the driver returns for each column: a string, a number with
+ * some drivers, `null` for a SQL `NULL`.
+ */
+class wpdb {
+
+	/**
+	 * @param string|null $query
+	 * @param 'OBJECT'|'OBJECT_K'|'ARRAY_A'|'ARRAY_N' $output
+	 * @return null|($output is 'ARRAY_A' ? list<array<string, scalar|null>> : ($output is 'ARRAY_N' ? list<list<scalar|null>> : ($output is 'OBJECT_K' ? array<array-key, \stdClass> : list<\stdClass>)))
+	 */
+	public function get_results( $query = null, $output = OBJECT ) {}
+
+	/**
+	 * @param string|null $query
+	 * @param int $x
+	 * @return list<scalar|null>
+	 */
+	public function get_col( $query = null, $x = 0 ) {}
+}

@@ -1,0 +1,62 @@
+name: Unit Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  # The PHP versions come from the `php` constraint of composer.json: a new
+  # PHP release is tested without touching this file.
+  php-matrix:
+    name: PHP versions
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.php-matrix.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: composer.json
+          sparse-checkout-cone-mode: false
+
+      # Pinned: it downloads a binary when it runs.
+      - uses: typisttech/php-matrix-action@83fa932e54268a4b7644859f55c6c1679078007a # v4.0.1
+        id: php-matrix
+
+      # An empty list would run no job, and the workflow would pass.
+      - name: Check the PHP versions
+        env:
+          VERSIONS: ${{ steps.php-matrix.outputs.versions }}
+        run: |
+          echo "PHP versions: $VERSIONS"
+          [ -n "$VERSIONS" ] && [ "$VERSIONS" != "[]" ]
+
+  phpunit:
+    needs: php-matrix
+    name: PHPUnit (PHP ${{ matrix.php }}, WP-CLI ${{ matrix.wp-cli }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ${{ fromJSON(needs.php-matrix.outputs.versions) }}
+        wp-cli: ['^2.12', '^3.0']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      # composer.lock is not committed: pin the WP-CLI major under test.
+      - name: Install dependencies
+        run: composer require --dev "wp-cli/wp-cli:${{ matrix.wp-cli }}" --with-all-dependencies --no-interaction --no-progress
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit

@@ -1,0 +1,17 @@
+# Left out of the archives Composer and GitHub make of a release: what is only
+# needed to work on the package. .distignore does the same for `wp dist-archive`.
+/.distignore export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.release-please-manifest.json export-ignore
+/behat.yml export-ignore
+/docs export-ignore
+/features export-ignore
+/phpcs.xml.dist export-ignore
+/phpstan.neon.dist export-ignore
+/phpunit.xml.dist export-ignore
+/rector.php export-ignore
+/release-please-config.json export-ignore
+/tests export-ignore

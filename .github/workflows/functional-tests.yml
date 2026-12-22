@@ -1,0 +1,117 @@
+name: Functional Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  # The PHP versions come from the `php` constraint of composer.json: a new
+  # PHP release is tested without touching this file.
+  php-matrix:
+    name: PHP versions
+    runs-on: ubuntu-latest
+    outputs:
+      lowest: ${{ steps.php-matrix.outputs.lowest }}
+      highest: ${{ steps.php-matrix.outputs.highest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: composer.json
+          sparse-checkout-cone-mode: false
+
+      # Pinned: it downloads a binary when it runs.
+      - uses: typisttech/php-matrix-action@83fa932e54268a4b7644859f55c6c1679078007a # v4.0.1
+        id: php-matrix
+
+      # An empty version would let setup-php take its default one.
+      - name: Check the PHP versions
+        env:
+          LOWEST: ${{ steps.php-matrix.outputs.lowest }}
+          HIGHEST: ${{ steps.php-matrix.outputs.highest }}
+        run: |
+          echo "PHP versions: $LOWEST to $HIGHEST"
+          [ -n "$LOWEST" ] && [ -n "$HIGHEST" ]
+
+  behat:
+    needs: php-matrix
+    name: Behat (PHP ${{ matrix.php }}, WP-CLI ${{ matrix.wp-cli }}, ${{ matrix.dbtype }}${{ matrix.wordpress != 'latest' && format(', WordPress {0}', matrix.wordpress) || '' }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and the newest supported: each job takes a few minutes.
+        php:
+          - ${{ needs.php-matrix.outputs.lowest }}
+          - ${{ needs.php-matrix.outputs.highest }}
+        wp-cli: ['^2.12', '^3.0']
+        dbtype: [mysql]
+        wordpress: [latest]
+        include:
+          # The queries are written for MySQL, and have to stay readable by
+          # the SQLite integration: it is what the tests run on without a
+          # database server.
+          - php: ${{ needs.php-matrix.outputs.highest }}
+            wp-cli: '^3.0'
+            dbtype: sqlite
+            wordpress: latest
+          # The oldest of everything the README asks for. Without it, only
+          # the latest WordPress is tested, and the oldest one the README
+          # names is a guess. They change together.
+          - php: ${{ needs.php-matrix.outputs.lowest }}
+            wp-cli: '^2.12'
+            dbtype: mysql
+            wordpress: '6.9'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    # Read by wp-cli/wp-cli-tests: `composer prepare-tests` creates the test
+    # user with the root account and grants it `wp_cli_test`.
+    #
+    # WP_VERSION is read by its `run-behat-tests`: `6.9` is the latest 6.9.x.
+    env:
+      WP_VERSION: ${{ matrix.wordpress }}
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_TCP_PORT: 3306
+      WP_CLI_TEST_DBTYPE: ${{ matrix.dbtype }}
+      WP_CLI_TEST_DBROOTUSER: root
+      WP_CLI_TEST_DBROOTPASS: root
+      WP_CLI_TEST_DBNAME: wp_cli_test
+      WP_CLI_TEST_DBUSER: wp_cli_test
+      WP_CLI_TEST_DBPASS: password1
+      WP_CLI_TEST_DBHOST: 127.0.0.1:3306
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      # composer.lock is not committed: pin the WP-CLI major under test.
+      - name: Install dependencies
+        run: composer require --dev "wp-cli/wp-cli:${{ matrix.wp-cli }}" --with-all-dependencies --no-interaction --no-progress
+
+      - name: Prepare the test database
+        if: matrix.dbtype == 'mysql'
+        run: composer prepare-tests
+
+      - name: Run Behat
+        run: composer behat || composer behat-rerun

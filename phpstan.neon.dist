@@ -1,0 +1,21 @@
+parameters:
+    level: max
+    editorUrl: 'vscode://file/%%file%%:%%line%%'
+    paths:
+        - command.php
+        - src/
+    stubFiles:
+        - tests/phpstan/wpdb.stub
+    scanFiles:
+        - %rootDir%/../../php-stubs/wordpress-stubs/wordpress-stubs.php
+    scanDirectories:
+        - %rootDir%/../../wp-cli/wp-cli
+    ignoreErrors:
+        # One placeholder per value of a list: the query is built, by the idiom WordPress documents.
+        -
+            message: '#Parameter \#1 \$query of method wpdb::prepare\(\) expects literal-string#'
+            identifier: argument.type
+    WPCompat:
+        # Older than the WordPress the README asks for, which is the oldest one the tests run on:
+        # what a WordPress from 6.0 on doesn't have is still not called without checking for it.
+        requiresAtLeast: '6.0'
