@@ -7,7 +7,7 @@
 [![Functional Tests](https://img.shields.io/github/actions/workflow/status/nlemoine/wp-cli-clean/functional-tests.yml?style=flat-square&branch=main&label=functional%20tests)](https://github.com/nlemoine/wp-cli-clean/actions/workflows/functional-tests.yml?query=branch%3Amain)
 [![Total Downloads](https://img.shields.io/packagist/dt/n5s/wp-cli-clean.svg?style=flat-square)](https://packagist.org/packages/n5s/wp-cli-clean/stats)
 
-Housekeeping for the WordPress database: revisions, trash, spam, expired transients, orphaned and duplicated metadata.
+Clean up the WordPress database from the command line: delete old revisions, trash, spam, expired transients, orphaned and duplicate metadata.
 
 - **In batches.** Memory stays flat on a table of millions of rows, locks stay short.
 - **Safe with a persistent object cache.** Redis or Memcached is never flushed: memory is released between batches without touching what the site shares, and what is deleted is removed from the cache, key by key.
