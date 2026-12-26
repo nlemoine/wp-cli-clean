@@ -151,7 +151,7 @@ final readonly class SiteRunner {
 				]
 			);
 
-			$has_lines = $this->report_lines( $url, false === $stderr_file ? (string) $process->stderr : (string) file_get_contents( $stderr_file ) );
+			$has_lines = $this->report_lines( $url, false === $stderr_file ? $process->stderr : (string) file_get_contents( $stderr_file ) );
 		} finally {
 			putenv( false === $environment ? self::ENVIRONMENT_VARIABLE : self::ENVIRONMENT_VARIABLE . '=' . $environment );
 
@@ -160,7 +160,7 @@ final readonly class SiteRunner {
 			}
 		}
 
-		$return_code = (int) $process->return_code;
+		$return_code = $process->return_code;
 
 		// Not for a site that had nothing to do: it said why in warnings, which --quiet leaves
 		// out, and it is no failure.
@@ -168,7 +168,7 @@ final readonly class SiteRunner {
 			$this->reporter->failure( sprintf( '%s: `wp %s` ended with code %d.', $url, $command, $return_code ) );
 		}
 
-		$rows = self::get_rows( (string) $process->stdout );
+		$rows = self::get_rows( $process->stdout );
 		if ( null === $rows ) {
 			// A plugin of the site printed something along with the result: the site would be
 			// missing from the report although the command ran there.

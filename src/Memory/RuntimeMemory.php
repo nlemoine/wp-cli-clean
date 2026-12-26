@@ -45,7 +45,7 @@ final readonly class RuntimeMemory {
 			static fn(): ?object => is_object( $GLOBALS['wp_object_cache'] ?? null ) ? $GLOBALS['wp_object_cache'] : null,
 			// The flag alone is not proof: plugins turn it off around a call, to force a transient
 			// into the database, and the drop-in is still the cache then.
-			static fn(): bool => (bool) wp_using_ext_object_cache() || file_exists( WP_CONTENT_DIR . '/object-cache.php' ),
+			static fn(): bool => wp_using_ext_object_cache() || file_exists( WP_CONTENT_DIR . '/object-cache.php' ),
 			$wpdb
 		);
 	}

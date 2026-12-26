@@ -83,7 +83,7 @@ final readonly class TermRelationshipsSqlDeleter implements Deleter {
 
 			// Not a deletion hook: the counts stored with the terms would be wrong without it.
 			// Deferred until the batch is done, see TaskRunner.
-			wp_update_term_count( array_values( $term_taxonomy_ids ), (string) $taxonomy );
+			wp_update_term_count( array_values( $term_taxonomy_ids ), $taxonomy );
 		}
 		// phpcs:enable
 

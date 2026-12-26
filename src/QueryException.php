@@ -21,7 +21,7 @@ final class QueryException extends RuntimeException {
 	 * @throws self When the last query of `wpdb` failed.
 	 */
 	public static function throw_if_failed( wpdb $wpdb ): void {
-		if ( '' !== (string) $wpdb->last_error ) {
+		if ( $wpdb->last_error ) {
 			throw new self( sprintf( 'Database error: %s', $wpdb->last_error ) );
 		}
 	}

@@ -21,7 +21,7 @@ final class Taxonomies {
 		$names = [];
 
 		foreach ( get_taxonomies( [], 'objects' ) as $taxonomy ) {
-			$object_types = (array) $taxonomy->object_type;
+			$object_types = $taxonomy->object_type;
 
 			// Attached to nothing: nothing says its objects are posts either.
 			if ( [] === $object_types ) {

@@ -115,7 +115,7 @@ final readonly class TaskFactory {
 	 * @return int 0 when the site has no trash (`EMPTY_TRASH_DAYS` at 0): what is deleted there is gone at once.
 	 */
 	private static function get_trash_days(): int {
-		return defined( 'EMPTY_TRASH_DAYS' ) ? max( 0, (int) EMPTY_TRASH_DAYS ) : 30;
+		return defined( 'EMPTY_TRASH_DAYS' ) ? max( 0, EMPTY_TRASH_DAYS ) : 30;
 	}
 
 	/**
