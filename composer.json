@@ -8,7 +8,11 @@
         "wp-cli",
         "wp-cli-package",
         "database",
-        "cleanup"
+        "cleanup",
+        "revisions",
+        "transients",
+        "orphans",
+        "postmeta"
     ],
     "authors": [
         {
